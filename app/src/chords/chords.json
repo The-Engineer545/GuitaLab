@@ -1,0 +1,10 @@
+[
+  { "id": "em", "name": "Mi menor", "short": "Em", "frets": [0, 2, 2, 0, 0, 0], "fingers": [0, 2, 3, 0, 0, 0] },
+  { "id": "e", "name": "Mi mayor", "short": "E", "frets": [0, 2, 2, 1, 0, 0], "fingers": [0, 2, 3, 1, 0, 0] },
+  { "id": "am", "name": "La menor", "short": "Am", "frets": [-1, 0, 2, 2, 1, 0], "fingers": [0, 0, 2, 3, 1, 0] },
+  { "id": "a", "name": "La mayor", "short": "A", "frets": [-1, 0, 2, 2, 2, 0], "fingers": [0, 0, 1, 2, 3, 0] },
+  { "id": "c", "name": "Do mayor", "short": "C", "frets": [-1, 3, 2, 0, 1, 0], "fingers": [0, 3, 2, 0, 1, 0] },
+  { "id": "g", "name": "Sol mayor", "short": "G", "frets": [3, 2, 0, 0, 0, 3], "fingers": [2, 1, 0, 0, 0, 3] },
+  { "id": "d", "name": "Re mayor", "short": "D", "frets": [-1, -1, 0, 2, 3, 2], "fingers": [0, 0, 0, 1, 3, 2] },
+  { "id": "dm", "name": "Re menor", "short": "Dm", "frets": [-1, -1, 0, 2, 3, 1], "fingers": [0, 0, 0, 2, 3, 1] }
+]

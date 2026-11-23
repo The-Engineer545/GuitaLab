@@ -1,0 +1,25 @@
+{
+  "id": "re-y-sol",
+  "title": "Re y Sol",
+  "description": "Ahora las cuerdas del medio: la 4ª (Re) y la 3ª (Sol), al aire.",
+  "level": 1,
+  "order": 2,
+  "bpm": 60,
+  "credit": "Ejercicio original de GuitaLab",
+  "notes": [
+    { "beat": 0, "string": 4, "fret": 0 },
+    { "beat": 1, "string": 4, "fret": 0 },
+    { "beat": 2, "string": 4, "fret": 0 },
+    { "beat": 3, "string": 4, "fret": 0 },
+    { "beat": 4, "string": 3, "fret": 0 },
+    { "beat": 5, "string": 3, "fret": 0 },
+    { "beat": 6, "string": 3, "fret": 0 },
+    { "beat": 7, "string": 3, "fret": 0 },
+    { "beat": 8, "string": 4, "fret": 0 },
+    { "beat": 9, "string": 3, "fret": 0 },
+    { "beat": 10, "string": 4, "fret": 0 },
+    { "beat": 11, "string": 3, "fret": 0 },
+    { "beat": 12, "string": 4, "fret": 0, "duration": 2 },
+    { "beat": 14, "string": 3, "fret": 0, "duration": 2 }
+  ]
+}

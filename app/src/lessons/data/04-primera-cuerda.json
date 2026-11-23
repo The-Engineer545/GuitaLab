@@ -1,0 +1,25 @@
+{
+  "id": "primera-cuerda",
+  "title": "Mi, Fa y Sol en la 1ª cuerda",
+  "description": "Pisa el traste 1 con el dedo índice y el traste 3 con el anular, en la cuerda más fina.",
+  "level": 2,
+  "order": 1,
+  "bpm": 60,
+  "credit": "Ejercicio original de GuitaLab",
+  "notes": [
+    { "beat": 0, "string": 1, "fret": 0 },
+    { "beat": 1, "string": 1, "fret": 1 },
+    { "beat": 2, "string": 1, "fret": 3 },
+    { "beat": 3, "string": 1, "fret": 1 },
+    { "beat": 4, "string": 1, "fret": 0 },
+    { "beat": 5, "string": 1, "fret": 1 },
+    { "beat": 6, "string": 1, "fret": 3, "duration": 2 },
+    { "beat": 8, "string": 1, "fret": 3 },
+    { "beat": 9, "string": 1, "fret": 1 },
+    { "beat": 10, "string": 1, "fret": 0 },
+    { "beat": 11, "string": 1, "fret": 1 },
+    { "beat": 12, "string": 1, "fret": 3 },
+    { "beat": 13, "string": 1, "fret": 1 },
+    { "beat": 14, "string": 1, "fret": 0, "duration": 2 }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "mi-y-la",
+  "title": "Mi grave y La",
+  "description": "Toca la 6ª cuerda (Mi, la más gruesa) y la 5ª (La) al aire, una nota por tiempo.",
+  "level": 1,
+  "order": 1,
+  "bpm": 60,
+  "credit": "Ejercicio original de GuitaLab",
+  "notes": [
+    { "beat": 0, "string": 6, "fret": 0 },
+    { "beat": 1, "string": 6, "fret": 0 },
+    { "beat": 2, "string": 6, "fret": 0 },
+    { "beat": 3, "string": 6, "fret": 0 },
+    { "beat": 4, "string": 5, "fret": 0 },
+    { "beat": 5, "string": 5, "fret": 0 },
+    { "beat": 6, "string": 5, "fret": 0 },
+    { "beat": 7, "string": 5, "fret": 0 },
+    { "beat": 8, "string": 6, "fret": 0 },
+    { "beat": 9, "string": 5, "fret": 0 },
+    { "beat": 10, "string": 6, "fret": 0 },
+    { "beat": 11, "string": 5, "fret": 0 },
+    { "beat": 12, "string": 6, "fret": 0, "duration": 2 },
+    { "beat": 14, "string": 5, "fret": 0, "duration": 2 }
+  ]
+}

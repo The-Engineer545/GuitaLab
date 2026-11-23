@@ -1,0 +1,25 @@
+{
+  "id": "estrellita",
+  "title": "Estrellita",
+  "description": "Tu primera melodía completa, en las cuerdas 1, 2 y 3.",
+  "level": 3,
+  "order": 1,
+  "bpm": 70,
+  "credit": "Melodía tradicional francesa (siglo XVIII), dominio público",
+  "notes": [
+    { "beat": 0, "string": 3, "fret": 0 },
+    { "beat": 1, "string": 3, "fret": 0 },
+    { "beat": 2, "string": 2, "fret": 3 },
+    { "beat": 3, "string": 2, "fret": 3 },
+    { "beat": 4, "string": 1, "fret": 0 },
+    { "beat": 5, "string": 1, "fret": 0 },
+    { "beat": 6, "string": 2, "fret": 3, "duration": 2 },
+    { "beat": 8, "string": 2, "fret": 1 },
+    { "beat": 9, "string": 2, "fret": 1 },
+    { "beat": 10, "string": 2, "fret": 0 },
+    { "beat": 11, "string": 2, "fret": 0 },
+    { "beat": 12, "string": 3, "fret": 2 },
+    { "beat": 13, "string": 3, "fret": 2 },
+    { "beat": 14, "string": 3, "fret": 0, "duration": 2 }
+  ]
+}

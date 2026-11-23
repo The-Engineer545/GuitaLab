@@ -1,0 +1,47 @@
+[
+  {
+    "id": "em-am",
+    "title": "Mi menor y La menor",
+    "description": "Dos acordes con la misma forma de dedos, solo bajas una cuerda. El mejor primer cambio.",
+    "chords": ["em", "am"],
+    "bpm": 60,
+    "beatsPerChord": 4,
+    "changes": 8
+  },
+  {
+    "id": "e-a",
+    "title": "Mi mayor y La mayor",
+    "description": "Cambio clásico entre dos acordes mayores muy usados.",
+    "chords": ["e", "a"],
+    "bpm": 60,
+    "beatsPerChord": 4,
+    "changes": 8
+  },
+  {
+    "id": "a-d",
+    "title": "La mayor y Re mayor",
+    "description": "Los dedos suben a las cuerdas agudas. Rasguea solo desde la 4ª cuerda en Re.",
+    "chords": ["a", "d"],
+    "bpm": 60,
+    "beatsPerChord": 4,
+    "changes": 8
+  },
+  {
+    "id": "am-c",
+    "title": "La menor y Do mayor",
+    "description": "Solo mueves el dedo anular: de la 3ª cuerda a la 5ª.",
+    "chords": ["am", "c"],
+    "bpm": 60,
+    "beatsPerChord": 4,
+    "changes": 8
+  },
+  {
+    "id": "c-g",
+    "title": "Do mayor y Sol mayor",
+    "description": "Un cambio más largo: los tres dedos cambian de lugar. Tómate tu tiempo.",
+    "chords": ["c", "g"],
+    "bpm": 56,
+    "beatsPerChord": 4,
+    "changes": 8
+  }
+]

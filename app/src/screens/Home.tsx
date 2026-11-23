@@ -1,0 +1,67 @@
+import { ChordIcon, FlameIcon, PathIcon, ShieldIcon, TunerIcon } from '../components/Icons';
+import { getActiveProfile } from '../storage/profiles';
+import { getStreak } from '../storage/streak';
+
+export function Home() {
+  const profile = getActiveProfile();
+  const streak = getStreak();
+  return (
+    <section>
+      <div className="hero">
+        <a className="home-streak" href="#/perfil">
+          <FlameIcon />
+          {profile ? `${profile.name} · ` : ''}
+          {streak.current} {streak.current === 1 ? 'día' : 'días'} de racha
+        </a>
+        <div className="eyebrow">Guitarra acústica desde cero</div>
+        <h1>Toca tu guitarra de verdad. GuitaLab te escucha.</h1>
+        <p>Empieza afinando: toca una cuerda y te diremos si está grave, aguda o perfecta.</p>
+        <a className="btn btn-primary" href="#/afinador">
+          Afinar mi guitarra
+        </a>
+      </div>
+
+      <div className="grid">
+        <article className="card feature-card">
+          <div className="icon-bubble">
+            <TunerIcon />
+          </div>
+          <h2>Afinador</h2>
+          <p className="muted">Reconoce las 6 cuerdas en afinación estándar: Mi, La, Re, Sol, Si, Mi.</p>
+          <a className="btn btn-ghost" href="#/afinador">
+            Abrir afinador
+          </a>
+        </article>
+
+        <article className="card feature-card">
+          <div className="icon-bubble">
+            <PathIcon />
+          </div>
+          <h2>Lecciones</h2>
+          <p className="muted">Ejercicios y melodías con tablatura. GuitaLab escucha cada nota y te da de 1 a 3 estrellas.</p>
+          <a className="btn btn-ghost" href="#/lecciones">
+            Ver lecciones
+          </a>
+        </article>
+
+        <article className="card feature-card wide">
+          <div className="icon-bubble">
+            <ChordIcon />
+          </div>
+          <h2>Acordes</h2>
+          <p className="muted">Ocho acordes básicos con diagramas y ejercicios para cambiar de uno a otro a tiempo.</p>
+          <a className="btn btn-ghost" href="#/acordes">
+            Ver acordes
+          </a>
+        </article>
+
+        <div className="privacy wide">
+          <ShieldIcon />
+          <span>
+            El sonido de tu guitarra se analiza solo en este dispositivo. GuitaLab nunca graba ni envía tu audio.
+          </span>
+        </div>
+      </div>
+    </section>
+  );
+}

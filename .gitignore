@@ -1,0 +1,14 @@
+# Dependencias y compilados
+node_modules/
+dist/
+
+# Configuración local
+.claude/settings.local.json
+.env
+.env.*
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+*.log

@@ -1,0 +1,25 @@
+{
+  "id": "segunda-cuerda",
+  "title": "Si, Do y Re en la 2ª cuerda",
+  "description": "Los mismos dedos en la 2ª cuerda: traste 1 con el índice y traste 3 con el anular.",
+  "level": 2,
+  "order": 2,
+  "bpm": 60,
+  "credit": "Ejercicio original de GuitaLab",
+  "notes": [
+    { "beat": 0, "string": 2, "fret": 0 },
+    { "beat": 1, "string": 2, "fret": 1 },
+    { "beat": 2, "string": 2, "fret": 3 },
+    { "beat": 3, "string": 2, "fret": 1 },
+    { "beat": 4, "string": 2, "fret": 0 },
+    { "beat": 5, "string": 2, "fret": 1 },
+    { "beat": 6, "string": 2, "fret": 3, "duration": 2 },
+    { "beat": 8, "string": 2, "fret": 3 },
+    { "beat": 9, "string": 2, "fret": 1 },
+    { "beat": 10, "string": 2, "fret": 0 },
+    { "beat": 11, "string": 2, "fret": 1 },
+    { "beat": 12, "string": 2, "fret": 0 },
+    { "beat": 13, "string": 1, "fret": 0 },
+    { "beat": 14, "string": 2, "fret": 0, "duration": 2 }
+  ]
+}
