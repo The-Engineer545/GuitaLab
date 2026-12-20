@@ -1,4 +1,4 @@
-import { ChordIcon, FlameIcon, PathIcon, ShieldIcon, TunerIcon } from '../components/Icons';
+import { ChordIcon, FlameIcon, MusicIcon, PathIcon, ShieldIcon, TunerIcon } from '../components/Icons';
 import { getActiveProfile } from '../storage/profiles';
 import { getStreak } from '../storage/streak';
 
@@ -13,7 +13,7 @@ export function Home() {
           {profile ? `${profile.name} · ` : ''}
           {streak.current} {streak.current === 1 ? 'día' : 'días'} de racha
         </a>
-        <div className="eyebrow">Guitarra acústica desde cero</div>
+        <div className="eyebrow">Guitarra y bajo desde cero</div>
         <h1>Toca tu guitarra de verdad. GuitaLab te escucha.</h1>
         <p>Empieza afinando: toca una cuerda y te diremos si está grave, aguda o perfecta.</p>
         <a className="btn btn-primary" href="#/afinador">
@@ -27,7 +27,7 @@ export function Home() {
             <TunerIcon />
           </div>
           <h2>Afinador</h2>
-          <p className="muted">Reconoce las 6 cuerdas en afinación estándar: Mi, La, Re, Sol, Si, Mi.</p>
+          <p className="muted">Para guitarra acústica o eléctrica, de 6, 7 o 12 cuerdas, y bajo de 4. Elige tu instrumento y afina cuerda por cuerda.</p>
           <a className="btn btn-ghost" href="#/afinador">
             Abrir afinador
           </a>
@@ -44,7 +44,18 @@ export function Home() {
           </a>
         </article>
 
-        <article className="card feature-card wide">
+        <article className="card feature-card">
+          <div className="icon-bubble">
+            <MusicIcon />
+          </div>
+          <h2>Canciones</h2>
+          <p className="muted">Melodías conocidas de dominio público, de fáciles a difíciles. Todas abiertas desde el principio.</p>
+          <a className="btn btn-ghost" href="#/canciones">
+            Ver canciones
+          </a>
+        </article>
+
+        <article className="card feature-card">
           <div className="icon-bubble">
             <ChordIcon />
           </div>

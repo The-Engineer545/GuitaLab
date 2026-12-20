@@ -12,6 +12,8 @@ export interface TabFrame {
   heard: string | null;
   /** Número grande de la cuenta inicial, o null. */
   countdown: number | null;
+  /** Nombres de las cuerdas de arriba (1ª, la más aguda) a abajo. Por defecto, guitarra de 6. */
+  stringLabels?: string[];
 }
 
 const COLORS = {
@@ -29,7 +31,7 @@ const COLORS = {
 };
 
 /** De arriba a abajo, como en la tablatura: 1ª cuerda (Mi agudo) arriba. */
-const STRING_LABELS = ['Mi', 'Si', 'Sol', 'Re', 'La', 'Mi'];
+const DEFAULT_LABELS = ['Mi', 'Si', 'Sol', 'Re', 'La', 'Mi'];
 
 const FEEDBACK: Record<Judgement, { text: string; color: string }> = {
   perfect: { text: '¡Perfecto!', color: COLORS.perfect },
@@ -43,12 +45,13 @@ export function layoutFor(width: number) {
   return { hitX, pxPerSecond };
 }
 
-/** Dibuja la tablatura de 6 cuerdas con las notas avanzando hacia la línea de golpe. */
+/** Dibuja la tablatura (una línea por cuerda) con las notas avanzando hacia la línea de golpe. */
 export function drawTab(ctx: CanvasRenderingContext2D, width: number, height: number, f: TabFrame): void {
   const { hitX, pxPerSecond } = layoutFor(width);
   const top = 34;
   const bottom = height - 26;
-  const gap = (bottom - top) / 5;
+  const labels = f.stringLabels ?? DEFAULT_LABELS;
+  const gap = (bottom - top) / Math.max(1, labels.length - 1);
   const yFor = (stringNumber: number) => top + (stringNumber - 1) * gap;
 
   ctx.clearRect(0, 0, width, height);
@@ -59,10 +62,10 @@ export function drawTab(ctx: CanvasRenderingContext2D, width: number, height: nu
   ctx.font = '800 13px Nunito, system-ui, sans-serif';
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
-  for (let s = 1; s <= 6; s++) {
+  for (let s = 1; s <= labels.length; s++) {
     const y = yFor(s);
     ctx.fillStyle = COLORS.label;
-    ctx.fillText(STRING_LABELS[s - 1], 10, y);
+    ctx.fillText(labels[s - 1], 10, y);
     ctx.strokeStyle = COLORS.string;
     ctx.lineWidth = 1 + (s - 1) * 0.4;
     ctx.beginPath();

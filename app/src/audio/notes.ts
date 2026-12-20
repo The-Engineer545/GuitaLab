@@ -54,10 +54,13 @@ export const GUITAR_STRINGS: GuitarString[] = [
   { number: 1, nameEs: 'Mi', label: 'E4', midi: 64 },
 ].map((s) => ({ ...s, frequency: midiToFrequency(s.midi) }));
 
-export function closestString(frequency: number): GuitarString {
-  let best = GUITAR_STRINGS[0];
+/** La cuerda de la lista cuya nota está más cerca de la frecuencia (por defecto, la guitarra estándar). */
+export function closestString<T extends { frequency: number }>(frequency: number, strings: T[]): T;
+export function closestString(frequency: number): GuitarString;
+export function closestString(frequency: number, strings: { frequency: number }[] = GUITAR_STRINGS) {
+  let best = strings[0];
   let bestDist = Infinity;
-  for (const s of GUITAR_STRINGS) {
+  for (const s of strings) {
     const d = Math.abs(centsBetween(frequency, s.frequency));
     if (d < bestDist) {
       bestDist = d;

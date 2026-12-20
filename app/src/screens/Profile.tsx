@@ -3,7 +3,10 @@ import { FlameIcon, ShieldIcon } from '../components/Icons';
 import { LESSONS } from '../lessons';
 import { buildPath, totalStars } from '../lessons/path';
 import { CHORD_EXERCISES } from '../chords';
-import { getBest } from '../storage/progress';
+import { getBest, loadSettings, saveSettings } from '../storage/progress';
+import { SONGS, songProgressId } from '../songs';
+import { getInstrument } from '../audio/instruments';
+import { InstrumentSelect } from '../components/InstrumentSelect';
 import {
   createProfile,
   deleteProfile,
@@ -64,6 +67,8 @@ export function ProfileScreen() {
   const steps = buildPath(LESSONS, getBest);
   const lessonStars = totalStars(steps);
   const lessonsDone = steps.filter((s) => s.state === 'done').length;
+  const songStars = SONGS.reduce((sum, s) => sum + (getBest(songProgressId(s.id))?.stars ?? 0), 0);
+  const instrumentId = loadSettings().instrument;
   const chordStars = CHORD_EXERCISES.reduce((sum, e) => sum + (getBest(`acorde:${e.id}`)?.stars ?? 0), 0);
 
   return (
@@ -113,8 +118,22 @@ export function ProfileScreen() {
           {streak.practicedToday
             ? '¡Ya practicaste hoy! Vuelve mañana para seguir sumando.'
             : streak.current > 0
-              ? 'Termina una lección o un ejercicio hoy para no perder tu racha.'
-              : 'Termina una lección o un ejercicio para empezar tu racha.'}
+              ? 'Termina una lección, canción o ejercicio hoy para no perder tu racha.'
+              : 'Termina una lección, canción o ejercicio para empezar tu racha.'}
+        </p>
+      </div>
+
+      <div className="card">
+        <h2 className="card-title">Tu instrumento</h2>
+        <InstrumentSelect
+          value={instrumentId}
+          onChange={(id) => {
+            saveSettings({ ...loadSettings(), instrument: id });
+            refresh();
+          }}
+        />
+        <p className="muted small instrument-tip">
+          Cambia las cuerdas del afinador y de la tablatura. {getInstrument(instrumentId).tip}
         </p>
       </div>
 
@@ -130,6 +149,10 @@ export function ProfileScreen() {
         <div className="card stat">
           <strong>{chordStars}</strong>
           <span className="muted">de {CHORD_EXERCISES.length * 3} estrellas en acordes</span>
+        </div>
+        <div className="card stat">
+          <strong>{songStars}</strong>
+          <span className="muted">de {SONGS.length * 3} estrellas en canciones</span>
         </div>
       </div>
 

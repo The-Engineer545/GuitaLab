@@ -1,5 +1,6 @@
 import { dataKey, migrateLegacyProgress } from './profiles';
 import { recordPracticeDay } from './streak';
+import { DEFAULT_INSTRUMENT_ID, isInstrumentId, type InstrumentId } from '../audio/instruments';
 
 /**
  * Progreso guardado en este dispositivo (localStorage), separado por perfil.
@@ -59,12 +60,16 @@ export interface PlayerSettings {
   latencyMs: number;
   speed: number;
   metronome: boolean;
+  /** Instrumento elegido: cambia el afinador y la tablatura. */
+  instrument: InstrumentId;
 }
 
-const DEFAULT_SETTINGS: PlayerSettings = { latencyMs: 40, speed: 0.75, metronome: true };
+const DEFAULT_SETTINGS: PlayerSettings = { latencyMs: 40, speed: 0.75, metronome: true, instrument: DEFAULT_INSTRUMENT_ID };
 
 export function loadSettings(): PlayerSettings {
-  return { ...DEFAULT_SETTINGS, ...readJson<Partial<PlayerSettings>>(SETTINGS_KEY, {}) };
+  const s = { ...DEFAULT_SETTINGS, ...readJson<Partial<PlayerSettings>>(SETTINGS_KEY, {}) };
+  if (!isInstrumentId(s.instrument)) s.instrument = DEFAULT_INSTRUMENT_ID;
+  return s;
 }
 
 export function saveSettings(s: PlayerSettings): void {

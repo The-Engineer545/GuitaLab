@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MicError, PitchTracker, type PitchReading } from '../audio/microphone';
-import { GUITAR_STRINGS, centsBetween, closestString, describeFrequency, type GuitarString } from '../audio/notes';
+import { centsBetween, closestString, describeFrequency } from '../audio/notes';
+import { getInstrument, tuningNames, type Instrument, type InstrumentId, type TuningString } from '../audio/instruments';
+import { loadSettings, saveSettings } from '../storage/progress';
+import { InstrumentSelect } from '../components/InstrumentSelect';
 import { MicIcon, ShieldIcon } from '../components/Icons';
 
 type Status = 'idle' | 'starting' | 'listening' | 'error';
 
 const EMPTY_READING: PitchReading = { frequency: null, raw: null, onset: false, level: 0, time: 0, chroma: null };
-type Mode = 'auto' | number;
+/** 'auto' o la clave de la cuerda elegida a mano. */
+type Mode = 'auto' | string;
 
 /** Margen para considerar afinada una cuerda, en cents. */
 const IN_TUNE_CENTS = 5;
@@ -66,8 +70,12 @@ function Gauge({ cents, active, inTune }: { cents: number | null; active: boolea
   );
 }
 
-function hintFor(cents: number, target: GuitarString, manual: boolean): string {
-  if (manual && Math.abs(cents) > 400) return `Eso no suena a la cuerda ${target.number}. ¿Tocas la correcta?`;
+function stringName(s: TuningString): string {
+  return `${s.number}ª${s.detail ? ` (${s.detail})` : ''}`;
+}
+
+function hintFor(cents: number, target: TuningString, manual: boolean): string {
+  if (manual && Math.abs(cents) > 400) return `Eso no suena a la cuerda ${stringName(target)}. ¿Tocas la correcta?`;
   if (Math.abs(cents) <= IN_TUNE_CENTS) return '¡Afinada!';
   if (cents < -50) return 'Muy grave: tensa la cuerda';
   if (cents < 0) return 'Un poco grave: tensa la cuerda poco a poco';
@@ -77,12 +85,14 @@ function hintFor(cents: number, target: GuitarString, manual: boolean): string {
 
 export function Tuner() {
   const trackerRef = useRef<PitchTracker | null>(null);
-  const tunedCounter = useRef<{ string: number; frames: number }>({ string: 0, frames: 0 });
+  const tunedCounter = useRef<{ key: string; frames: number }>({ key: '', frames: 0 });
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState<string | null>(null);
   const [reading, setReading] = useState<PitchReading>(EMPTY_READING);
   const [mode, setMode] = useState<Mode>('auto');
-  const [tuned, setTuned] = useState<Set<number>>(new Set());
+  const [tuned, setTuned] = useState<Set<string>>(new Set());
+  const [instrumentId, setInstrumentId] = useState<InstrumentId>(() => loadSettings().instrument);
+  const inst = getInstrument(instrumentId);
 
   const stop = useCallback(async () => {
     await trackerRef.current?.stop();
@@ -91,13 +101,13 @@ export function Tuner() {
     setStatus('idle');
   }, []);
 
-  const start = useCallback(async () => {
+  const start = useCallback(async (instrument: Instrument) => {
     setError(null);
     setStatus('starting');
     const tracker = new PitchTracker();
     trackerRef.current = tracker;
     try {
-      await tracker.start(setReading);
+      await tracker.start(setReading, { minFrequency: instrument.minFrequency, maxFrequency: instrument.maxFrequency });
       setStatus('listening');
     } catch (err) {
       trackerRef.current = null;
@@ -106,12 +116,24 @@ export function Tuner() {
     }
   }, []);
 
+  /** Cambia de instrumento: reinicia la selección y, si escuchaba, vuelve a encender con el rango nuevo. */
+  const changeInstrument = async (id: InstrumentId) => {
+    setInstrumentId(id);
+    saveSettings({ ...loadSettings(), instrument: id });
+    setMode('auto');
+    setTuned(new Set());
+    if (trackerRef.current) {
+      await stop();
+      await start(getInstrument(id));
+    }
+  };
+
   // Apagar el micrófono al salir de la pantalla.
   useEffect(() => () => void trackerRef.current?.stop(), []);
 
   const freq = reading.frequency;
   const manual = mode !== 'auto';
-  const target = freq === null ? null : manual ? GUITAR_STRINGS.find((s) => s.number === mode)! : closestString(freq);
+  const target = freq === null ? null : manual ? inst.tuning.find((s) => s.key === mode) ?? null : closestString(freq, inst.tuning);
   const cents = freq !== null && target ? centsBetween(freq, target.frequency) : null;
   const inTune = cents !== null && Math.abs(cents) <= IN_TUNE_CENTS;
   const note = freq !== null ? describeFrequency(freq) : null;
@@ -123,12 +145,12 @@ export function Tuner() {
       return;
     }
     const c = tunedCounter.current;
-    if (c.string !== target.number) {
-      c.string = target.number;
+    if (c.key !== target.key) {
+      c.key = target.key;
       c.frames = 0;
     }
     c.frames++;
-    if (c.frames === TUNED_FRAMES) setTuned((prev) => new Set(prev).add(target.number));
+    if (c.frames === TUNED_FRAMES) setTuned((prev) => new Set(prev).add(target.key));
   }, [reading, target, inTune]);
 
   const listening = status === 'listening';
@@ -136,9 +158,11 @@ export function Tuner() {
   return (
     <section className="tuner">
       <div className="tuner-head">
-        <div className="eyebrow">Afinación estándar · Mi La Re Sol Si Mi</div>
+        <div className="eyebrow">Afinación estándar · {tuningNames(inst)}</div>
         <h1>Afinador</h1>
         <p className="muted">Toca una cuerda al aire (sin pisar ningún traste) y gira su clavija hasta que la aguja quede en el centro turquesa.</p>
+        <InstrumentSelect value={instrumentId} onChange={(id) => void changeInstrument(id)} disabled={status === 'starting'} />
+        <p className="muted small instrument-tip">{inst.tip}</p>
       </div>
 
       <div className="card gauge-card">
@@ -151,7 +175,7 @@ export function Tuner() {
                 <sub style={{ fontSize: '0.4em' }}>{note.octave}</sub>
               </span>
               <span className="note-meta">
-                {target && `Cuerda ${target.number}`}
+                {target && `Cuerda ${stringName(target)}`}
                 <br />
                 {cents !== null && `${cents > 0 ? '+' : ''}${Math.round(cents)} cents`}
               </span>
@@ -182,7 +206,7 @@ export function Tuner() {
             Detener micrófono
           </button>
         ) : (
-          <button className="btn btn-primary" onClick={start} disabled={status === 'starting'}>
+          <button className="btn btn-primary" onClick={() => void start(inst)} disabled={status === 'starting'}>
             <MicIcon />
             {status === 'starting' ? 'Encendiendo…' : status === 'error' ? 'Intentar de nuevo' : 'Activar micrófono'}
           </button>
@@ -196,18 +220,18 @@ export function Tuner() {
             Auto
             <small>la detecta</small>
           </button>
-          {GUITAR_STRINGS.map((s) => {
-            const isDetected = listening && target?.number === s.number && freq !== null;
+          {inst.tuning.map((s) => {
+            const isDetected = listening && target?.key === s.key && freq !== null;
             return (
               <button
-                key={s.number}
-                className={`string-btn${mode === s.number ? ' selected' : ''}${isDetected ? ' detected' : ''}${tuned.has(s.number) ? ' tuned' : ''}`}
-                onClick={() => setMode(s.number)}
-                aria-pressed={mode === s.number}
+                key={s.key}
+                className={`string-btn${mode === s.key ? ' selected' : ''}${isDetected ? ' detected' : ''}${tuned.has(s.key) ? ' tuned' : ''}`}
+                onClick={() => setMode(s.key)}
+                aria-pressed={mode === s.key}
               >
                 {s.nameEs}
                 <small>
-                  {s.number}ª · {s.label}
+                  {stringName(s)} · {s.label}
                 </small>
               </button>
             );

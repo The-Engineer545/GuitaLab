@@ -1,4 +1,5 @@
 import { GUITAR_STRINGS, midiToFrequency } from '../audio/notes';
+import { DEFAULT_INSTRUMENT_ID, getInstrument, type Instrument } from '../audio/instruments';
 
 /** Una nota de la lección, tal como se escribe en el archivo JSON. */
 export interface LessonNote {
@@ -80,20 +81,52 @@ export function validateLesson(data: unknown): string[] {
   return errors;
 }
 
-/** Convierte las notas a segundos según la velocidad elegida (1 = original). */
-export function buildTimeline(lesson: Lesson, speed: number): TimedNote[] {
+/** Traste más alto que se usa al recolocar notas en otro instrumento (casi todos tienen 19 o más). */
+const MAX_FRET = 15;
+
+/**
+ * Elige dónde tocar una nota (midi) en el instrumento: en la misma cuerda si existe
+ * y afina igual; si no, en la cuerda que necesite el traste más bajo.
+ * Si la nota no cabe en el mástil, se sube o baja de octava hasta que quepa.
+ */
+export function placeNote(midi: number, inst: Instrument, preferredString?: number): { string: number; fret: number; midi: number } {
+  const lowest = Math.min(...inst.strings.map((s) => s.midi));
+  const highest = Math.max(...inst.strings.map((s) => s.midi)) + MAX_FRET;
+  let m = midi;
+  while (m < lowest) m += 12;
+  while (m > highest) m -= 12;
+
+  const same = inst.strings.find((s) => s.number === preferredString);
+  if (same && m - same.midi >= 0 && m - same.midi <= MAX_FRET) return { string: same.number, fret: m - same.midi, midi: m };
+
+  let best = inst.strings[0];
+  for (const s of inst.strings) {
+    const fret = m - s.midi;
+    const bestFret = m - best.midi;
+    if (fret >= 0 && (bestFret < 0 || fret < bestFret)) best = s;
+  }
+  return { string: best.number, fret: m - best.midi, midi: m };
+}
+
+/**
+ * Convierte las notas a segundos según la velocidad elegida (1 = original) y las
+ * coloca en las cuerdas del instrumento (las lecciones se escriben para guitarra de 6).
+ */
+export function buildTimeline(lesson: Lesson, speed: number, inst: Instrument = getInstrument(DEFAULT_INSTRUMENT_ID)): TimedNote[] {
   const beatSeconds = 60 / (lesson.bpm * speed);
   return lesson.notes.map((n, index) => {
     const open = GUITAR_STRINGS.find((s) => s.number === n.string)!;
-    const midi = open.midi + n.fret;
+    // Se mantiene la misma cuerda solo si en este instrumento afina igual (en el bajo, la 3ª es otra nota).
+    const sameTuning = inst.strings[n.string - 1]?.midi === open.midi + inst.octaveShift;
+    const placed = placeNote(open.midi + n.fret + inst.octaveShift, inst, sameTuning ? n.string : undefined);
     return {
       index,
       time: n.beat * beatSeconds,
       duration: (n.duration ?? 1) * beatSeconds,
-      string: n.string,
-      fret: n.fret,
-      midi,
-      frequency: midiToFrequency(midi),
+      string: placed.string,
+      fret: placed.fret,
+      midi: placed.midi,
+      frequency: midiToFrequency(placed.midi),
     };
   });
 }

@@ -4,6 +4,9 @@ import { describeFrequency } from '../audio/notes';
 import { MicIcon } from '../components/Icons';
 import { Stars } from '../components/Stars';
 import { LatencyCalibration } from '../components/LatencyCalibration';
+import { InstrumentSelect } from '../components/InstrumentSelect';
+import { getInstrument } from '../audio/instruments';
+import { DIFFICULTY_NAMES, songProgressId } from '../songs';
 import { drawTab, type TabFrame } from '../game/drawTab';
 import { HitDetector } from '../game/hitDetector';
 import { summarize, type Summary } from '../game/scoring';
@@ -48,14 +51,17 @@ function scheduleClick(ctx: AudioContext, out: AudioNode, when: number, accent: 
   osc.stop(when + 0.06);
 }
 
-function resultMessage(stars: number): string {
-  if (stars === 3) return '¡Excelente! Lección dominada.';
+function resultMessage(stars: number, isSong: boolean): string {
+  if (stars === 3) return isSong ? '¡Excelente! Canción dominada.' : '¡Excelente! Lección dominada.';
   if (stars === 2) return '¡Muy bien! Un poco más y la dominas.';
   if (stars === 1) return 'Buen comienzo. Prueba a una velocidad más lenta para afinar el ritmo.';
   return 'Sigue practicando: baja la velocidad y vuelve a intentarlo.';
 }
 
-export function LessonPlayer({ lesson }: { lesson: Lesson }) {
+/** Reproductor con tablatura. Sirve para lecciones (con ruta y bloqueo) y para canciones (siempre abiertas). */
+export function LessonPlayer({ lesson, kind = 'leccion' }: { lesson: Lesson; kind?: 'leccion' | 'cancion' }) {
+  const isSong = kind === 'cancion';
+  const progressId = isSong ? songProgressId(lesson.id) : lesson.id;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const trackerRef = useRef<PitchTracker | null>(null);
   const gameRef = useRef<Game | null>(null);
@@ -65,7 +71,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
   const [phase, setPhaseState] = useState<Phase>('ready');
   const [settings, setSettingsState] = useState<PlayerSettings>(loadSettings);
   const [summary, setSummary] = useState<Summary | null>(null);
-  const [best, setBest] = useState(() => getBest(lesson.id));
+  const [best, setBest] = useState(() => getBest(progressId));
   const [error, setError] = useState<string | null>(null);
 
   const setPhase = useCallback((p: Phase) => {
@@ -73,7 +79,16 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
     setPhaseState(p);
   }, []);
 
+  const inst = getInstrument(settings.instrument);
+  const labelsRef = useRef<string[]>([]);
+  labelsRef.current = inst.strings.map((s) => s.nameEs);
+
   const updateSettings = (patch: Partial<PlayerSettings>) => {
+    // Otro instrumento usa otro rango de notas: el micrófono se vuelve a encender al empezar.
+    if (patch.instrument && patch.instrument !== settings.instrument) {
+      void trackerRef.current?.stop();
+      trackerRef.current = null;
+    }
     setSettingsState((prev) => {
       const next = { ...prev, ...patch };
       saveSettings(next);
@@ -81,7 +96,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
     });
   };
 
-  const previewTimeline = useMemo(() => buildTimeline(lesson, settings.speed), [lesson, settings.speed]);
+  const previewTimeline = useMemo(() => buildTimeline(lesson, settings.speed, inst), [lesson, settings.speed, inst]);
 
   const paint = useCallback((frame: TabFrame) => {
     const canvas = canvasRef.current;
@@ -97,7 +112,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
     const c = canvas.getContext('2d');
     if (!c) return;
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawTab(c, w, h, frame);
+    drawTab(c, w, h, { stringLabels: labelsRef.current, ...frame });
   }, []);
 
   const paintIdle = useCallback(() => {
@@ -131,11 +146,11 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
     g.clickBus.disconnect();
     gameRef.current = null;
     const s = summarize(g.detector.judgements);
-    setBest(saveResult(lesson.id, s.stars, s.percent));
+    setBest(saveResult(progressId, s.stars, s.percent));
     setSummary(s);
     setPhase('finished');
     paintIdleRef.current();
-  }, [lesson.id, setPhase]);
+  }, [progressId, setPhase]);
 
   const onReading = (r: PitchReading) => {
     if (r.frequency) {
@@ -175,7 +190,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
       // Se guarda antes de start() para que salir de la pantalla también lo apague.
       trackerRef.current = tracker;
       try {
-        await tracker.start((r) => handlerRef.current(r));
+        await tracker.start((r) => handlerRef.current(r), { minFrequency: inst.minFrequency, maxFrequency: inst.maxFrequency });
       } catch (err) {
         trackerRef.current = null;
         setError(err instanceof MicError ? err.message : 'No pudimos encender el micrófono.');
@@ -186,7 +201,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
     const ctx = tracker.context;
     if (!ctx) return;
 
-    const timeline = buildTimeline(lesson, settings.speed);
+    const timeline = buildTimeline(lesson, settings.speed, inst);
     const beatDur = 60 / (lesson.bpm * settings.speed);
     const countBeats = lesson.beatsPerBar ?? 4;
     const t0 = ctx.currentTime + 0.3;
@@ -231,7 +246,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
   );
 
   const busy = phase === 'counting' || phase === 'playing' || phase === 'starting';
-  const idx = LESSONS.findIndex((l) => l.id === lesson.id);
+  const idx = isSong ? -1 : LESSONS.findIndex((l) => l.id === lesson.id);
   const nextLesson = idx >= 0 ? LESSONS[idx + 1] : undefined;
   const step = buildPath(LESSONS, (id) => (id === lesson.id ? best : getBest(id)))[idx];
   const canGoNext = (best?.stars ?? 0) >= 1;
@@ -259,10 +274,10 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
 
   return (
     <section className="player">
-      <a href="#/lecciones" className="back-link">
-        ← Lecciones
+      <a href={isSong ? '#/canciones' : '#/lecciones'} className="back-link">
+        {isSong ? '← Canciones' : '← Lecciones'}
       </a>
-      <div className="eyebrow">Nivel {lesson.level}</div>
+      <div className="eyebrow">{isSong ? `Canción · ${DIFFICULTY_NAMES[lesson.level] ?? ''}` : `Nivel ${lesson.level}`}</div>
       <h1 className="page-title">{lesson.title}</h1>
       <p className="muted">{lesson.description}</p>
 
@@ -280,7 +295,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
         <div className="card result-card" role="status">
           <Stars count={summary.stars} size={40} />
           <div className="result-percent">{summary.percent} %</div>
-          <p className="result-message">{resultMessage(summary.stars)}</p>
+          <p className="result-message">{resultMessage(summary.stars, isSong)}</p>
           {summary.stars >= 1 && nextLesson && <p className="muted small">¡Abriste «{nextLesson.title}»!</p>}
           <ul className="result-counts">
             <li>
@@ -316,6 +331,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
 
       {!busy && (
         <div className="player-settings">
+          <InstrumentSelect value={settings.instrument} onChange={(id) => updateSettings({ instrument: id })} />
           <div className="setting">
             <span className="setting-label">Velocidad</span>
             <div className="segmented" role="group" aria-label="Velocidad">

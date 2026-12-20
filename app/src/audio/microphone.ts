@@ -21,6 +21,10 @@ export interface PitchReading {
 export interface TrackerOptions {
   /** Calcular también el perfil de 12 notas para reconocer acordes. */
   chords?: boolean;
+  /** Nota más grave a buscar, en Hz (70 por defecto; menos para el bajo o la 7 cuerdas). */
+  minFrequency?: number;
+  /** Nota más aguda a buscar, en Hz (1100 por defecto). */
+  maxFrequency?: number;
 }
 
 export type MicErrorKind = 'insecure' | 'unsupported' | 'denied' | 'not-found' | 'busy' | 'unknown';
@@ -107,6 +111,8 @@ export class PitchTracker {
       this.spectrum = spectrum;
     }
 
+    const minFrequency = options.minFrequency ?? 70;
+    const maxFrequency = options.maxFrequency ?? 1100;
     const buffer = new Float32Array(this.analyser.fftSize);
     const sampleRate = this.ctx.sampleRate;
     this.smoother.reset();
@@ -119,7 +125,7 @@ export class PitchTracker {
       const recent = rms(buffer.subarray(buffer.length - ONSET_WINDOW));
       let raw: number | null = null;
       if (level > NOISE_GATE) {
-        const result = detectPitchYin(buffer, sampleRate, { minFrequency: 70, maxFrequency: 1100 });
+        const result = detectPitchYin(buffer, sampleRate, { minFrequency, maxFrequency });
         if (result && result.clarity > 0.8) raw = result.frequency;
       }
       let chroma: number[] | null = null;
